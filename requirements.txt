@@ -33,6 +33,7 @@ pandas
 seaborn
 tabulate
 tinydb
+sqlite3
 
 # === Machine Learning / NLP (Optional Enhancements) ===
 jinja2
