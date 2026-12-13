@@ -18,7 +18,7 @@ def create_transactions_db(db_name: str = "products.db",
         n_products (int, optional): _description_. Defaults to 100.
         n_txns_per_product (int, optional): _description_. Defaults to 50.
     """
-    conn = sqlite3.connect(db_name)
+    conn = sqlite3.connect(db_name, timeout=10)
     cur = conn.cursor()
     
     cur.execute("DROP TABLE IF EXISTS transactions")
@@ -81,7 +81,7 @@ def create_transactions_db(db_name: str = "products.db",
                     cur.execute(f"""
                                     INSERT INTO transactions ({transactions_cols}) VALUES (?, ?, ?, ?, ?, 'insert', ?, ?, ?)
                                 """,
-                                (pid, name, brand, category, color, current_price, f"Sale {-qty} units at {current_price}"))
+                                (pid, name, brand, category, color, qty, current_price, f"Sale {-qty} units at {current_price}"))
                 else:
                     delta = round(rng.uniform(-5.0, 5.0))
                     current_price = max(1.0, round(current_price + delta, 2))
@@ -114,6 +114,27 @@ def get_schema(db_path: str) -> str:
     return "table name: transactions\n" + "\n".join([f"{r[1]} ({r[2]})" for r in rows])
 
 
+def execute_sql(query: str, db_path: str) -> pd.DataFrame:
+    """
+    Execute any SELECT over the event-sourced 'transactions' table. 
+
+    Args:
+        query (str): _description_
+        db_path (str): _description_
+
+    Returns:
+        pd.DataFrame: _description_
+    """
+    q = query.strip().removeprefix("```sql").removesuffix("``").strip()
+    conn = sqlite3.connect(db_path)
+    try:
+        return pd.read_sql_query(q, conn)
+    except Exception as e:
+        return pd.DataFrame({"error": [str(e)]})
+    finally:
+        conn.close()
+        
+    
 import base64
 import json
 import re
