@@ -144,6 +144,7 @@ from typing import Any, Optional
 from IPython.display import display, HTML
 
 def print_html(content: Any, title: str | None = None, is_image: bool = False):
+     
     """
     Pretty-print inside a styled card. 
     - If is_image=True and content is a string: treat as image path/URL and render <img>
@@ -223,3 +224,27 @@ def print_html(content: Any, title: str | None = None, is_image: bool = False):
         title_html = f'<div class="pretty-title">{title}</div>' if title else ""
         card = f'<div class="pretty-card">{title_html}{rendered}</div>'
         display(HTML(css + card))
+
+def relay_prompt(prompt: str, model: str, temperature: int) -> Any:
+    """
+    Replays the prompt to the LLModel specified. extracts the first choice in response and pipes to the caller
+
+    Args:
+        prompt (str): _description_
+        model (str): _description_
+        temperature (int): _description_
+
+    Returns:
+        Any: _description_
+    """
+    try:
+        import aisuite as ai
+    except ImportError:
+        None
+    client = ai.Client()
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{ "role": "user", "content": prompt }],
+        temperature=temperature,
+    )
+    return response.choices[0]
