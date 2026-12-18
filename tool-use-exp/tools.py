@@ -2,6 +2,10 @@ import requests
 import qrcode
 from qrcode.image.styledpil import StyledPilImage
 
+# Clear, well-documented functions (with precise docstrings) help the model know when and how to use each tool.
+# Keep tool docstrings short, imperative, and specific to the action.
+# Return consistent, compact JSON so the model can chain results.
+# Prefer one clear responsibility per tool (single route, single effect).
 def get_weather_from_ip():
     """
       Gets the current, high and low temperature in Fahrenheit for the user's location
@@ -43,7 +47,6 @@ def write_txt_file(file_path: str, content: str):
 def generate_qr_code(data: str, filename: str, image_path: str):
     """
     Generate a QR code image given data and an image path.
-
     Args:
         data (str): _description_
         filename (str): _description_
@@ -55,4 +58,4 @@ def generate_qr_code(data: str, filename: str, image_path: str):
     output_file = f"{filename}.png"
     img.save(output_file)
     
-    return f"QR code saved as {output_file} containing: {data[:50]}"
+    return f"QR code saved as {output_file} containing: {data[:50]}..."
